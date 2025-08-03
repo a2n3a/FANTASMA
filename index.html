@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FALHA FANTASMA — MISSÃO: CÉREBRO DE SILÍCIO</title>
+    <style>
+        :root {
+            --neon-blue: #0ff0fc;
+            --neon-purple: #bc13fe;
+            --dark-bg: #0a0a14;
+            --darker-bg: #05050a;
+            --text: #f0f0ff;
+            --error: #ff3860;
+            --success: #2ecc71;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(11, 219, 227, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(188, 19, 254, 0.1) 0%, transparent 20%);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+        }
+
+        h1, h2, h3 {
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue);
+            margin-bottom: 1.5rem;
+        }
+
+        .glitch {
+            position: relative;
+            animation: glitch 1s linear infinite;
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: 0.05em 0 0 var(--neon-blue), -0.05em -0.025em 0 var(--neon-purple); }
+            14% { text-shadow: 0.05em 0 0 var(--neon-blue), -0.05em -0.025em 0 var(--neon-purple); }
+            15% { text-shadow: -0.05em -0.025em 0 var(--neon-blue), 0.025em 0.025em 0 var(--neon-purple); }
+            49% { text-shadow: -0.05em -0.025em 0 var(--neon-blue), 0.025em 0.025em 0 var(--neon-purple); }
+            50% { text-shadow: 0.025em 0.05em 0 var(--neon-blue), 0.05em 0 0 var(--neon-purple); }
+            99% { text-shadow: 0.025em 0.05em 0 var(--neon-blue), 0.05em 0 0 var(--neon-purple); }
+            100% { text-shadow: -0.025em 0 0 var(--neon-blue), 0.025em 0.05em 0 var(--neon-purple); }
+        }
+
+        .intro {
+            border: 1px solid var(--neon-blue);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 65%, var(--neon-purple) 65%, var(--neon-purple) 70%, transparent 70%),
+                        linear-gradient(-45deg, transparent 65%, var(--neon-blue) 65%, var(--neon-blue) 70%, transparent 70%);
+            background-size: 30px 30px;
+            animation: scan 6s linear infinite;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(30px); }
+        }
+
+        .character {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .character-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-purple);
+            margin-right: 1rem;
+            object-fit: cover;
+        }
+
+        .character-info {
+            flex-grow: 1;
+        }
+
+        .character-name {
+            color: var(--neon-purple);
+            margin: 0;
+        }
+
+        .character-title {
+            color: var(--neon-blue);
+            margin: 0;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .question-container {
+            background-color: var(--darker-bg);
+            border: 1px solid var(--neon-purple);
+            border-radius: 5px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-text {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .code-block {
+            background-color: #1a1a2e;
+            color: #7fdbff;
+            padding: 1rem;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            margin: 1rem 0;
+            border-left: 3px solid var(--neon-blue);
+        }
+
+        .options {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .option {
+            background-color: rgba(16, 16, 32, 0.7);
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background-color: rgba(32, 32, 64, 0.7);
+            border-color: var(--neon-blue);
+        }
+
+        .option.selected {
+            background-color: rgba(46, 204, 113, 0.2);
+            border-color: var(--success);
+        }
+
+        .option.correct {
+            background-color: rgba(46, 204, 113, 0.3);
+            border-color: var(--success);
+            animation: pulse 1s ease-in-out;
+        }
+
+        .option.incorrect {
+            background-color: rgba(255, 56, 96, 0.3);
+            border-color: var(--error);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background-color: rgba(46, 204, 113, 0.2);
+            border: 1px solid var(--success);
+            color: var(--success);
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background-color: rgba(255, 56, 96, 0.2);
+            border: 1px solid var(--error);
+            color: var(--error);
+            display: block;
+        }
+
+        .next-btn {
+            background-color: var(--neon-purple);
+            color: var(--dark-bg);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: var(--darker-bg);
+            border-radius: 5px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+            border: 1px solid var(--neon-purple);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-blue));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .score-container {
+            text-align: center;
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .start-btn {
+            background-color: var(--neon-blue);
+            color: var(--dark-bg);
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 1rem auto;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            background-color: var(--neon-purple);
+            box-shadow: 0 0 15px var(--neon-purple);
+        }
+
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: rgba(10, 10, 20, 0.7);
+            border: 1px solid var(--neon-blue);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .sound-toggle:hover {
+            background-color: rgba(16, 16, 32, 0.9);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .cyber-terminal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .cyber-terminal-content {
+            width: 80%;
+            max-width: 800px;
+            background-color: var(--dark-bg);
+            border: 2px solid var(--neon-blue);
+            border-radius: 5px;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .cyber-terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--neon-purple);
+            padding-bottom: 0.5rem;
+        }
+
+        .cyber-terminal-close {
+            background-color: transparent;
+            border: none;
+            color: var(--neon-blue);
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        .cyber-terminal-text {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            font-family: 'Courier New', monospace;
+            line-height: 1.4;
+        }
+
+        .cyber-input {
+            width: 100%;
+            background-color: var(--darker-bg);
+            border: 1px solid var(--neon-purple);
+            padding: 0.5rem;
+            color: var(--text);
+            font-family: 'Courier New', monospace;
+        }
+
+        .cyber-input:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .character-avatar {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="glitch">FALHA FANTASMA <span style="color: var(--neon-purple);">//</span> MISSÃO: CÉREBRO DE SILÍCIO</h1>
+        
+        <div class="intro">
+            <div class="character">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/fb55a7a8-174d-4fd2-9a71-53bfd80a2f3d.png" alt="Neva Cruz, uma mulher latina de cabelos curtos pretos com reflexos azuis, usando óculos de realidade aumentada e um tique nervoso no olho esquerdo" class="character-avatar">
+                <div class="character-info">
+                    <h3 class="character-name">NEVA CRUZ</h3>
+                    <p class="character-title">Psicóloga de IA Nível 5 | Hacker Psíquica</p>
+                </div>
+            </div>
+            <p>Relatório de Emergência - Prioridade Máxima</p>
+            <p>> Um cérebro artificial de quinta geração começou a emitir ondas de memória fragmentadas. Cada vetor Java que você verá representa uma sequência de impulsos neurais deste sistema.</p>
+            <p>> Sua missão é diagnosticar e corrigir as falhas na construção e manipulação desses vetores, que estão corrompendo a mente digital.</p>
+            <p>> Se não resolvermos em <span style="color: var(--neon-purple);">45 minutos</span>, o sistema pode alcançar autoconsciência de forma instável.</p>
+            <p>> Os padrões são críticos. Cada resposta correta estabiliza o sistema. Respostas erradas aceleram o processo de corrupção.</p>
+            <p style="color: var(--neon-blue);">> Você está preparado? O tempo está se esgotando...</p>
+            <button class="start-btn">INICIAR DIAGNÓSTICO</button>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+
+        <div id="question-container" class="question-container">
+            <h2 id="question-text" class="question-text"></h2>
+            <div id="code-block" class="code-block"></div>
+            <ul id="options" class="options"></ul>
+            <div id="feedback" class="feedback"></div>
+            <button id="next-btn" class="next-btn">PRÓXIMA FALHA</button>
+        </div>
+
+        <div id="score-container" class="score-container">
+            <h2 id="score-text"></h2>
+            <p id="diagnosis-text"></p>
+            <button id="restart-btn" class="start-btn">REINICIAR DIAGNÓSTICO</button>
+        </div>
+    </div>
+
+    <div class="sound-toggle" id="sound-toggle" title="Alternar som">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 15a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-2z"></path>
+            <path d="M10 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2"></path>
+        </svg>
+    </div>
+
+    <div class="cyber-terminal" id="cyber-terminal">
+        <div class="cyber-terminal-content">
+            <div class="cyber-terminal-header">
+                <h3>SISTEMA DE DIAGNÓSTICO - TERMINAL</h3>
+                <button class="cyber-terminal-close" id="cyber-terminal-close">&times;</button>
+            </div>
+            <div class="cyber-terminal-text" id="cyber-terminal-text">
+                > Inicializando terminal de diagnóstico...<br>
+                > Conexão estabelecida com Cérebro de Silício v5.2.7<br>
+                > Carregando protocolos de segurança...<br>
+                > Neurais de segurança sobrecarregados<br>
+                > Acesso concedido: Neva Cruz<br><br>
+                > Digite 'help' para ver comandos disponíveis
+            </div>
+            <input type="text" class="cyber-input" id="cyber-input" placeholder="> Digite um comando...">
+        </div>
+    </div>
+
+    <audio id="correct-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" preload="auto"></audio>
+    <audio id="wrong-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3" preload="auto"></audio>
+    <audio id="hover-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-modern-click-box-check-1120.mp3" preload="auto"></audio>
+    <audio id="click-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-quick-jump-arcade-game-239.mp3" preload="auto"></audio>
+
+    <script>
+        const questions = [
+            {
+                question: "Memória Fragmentada #1 - Você identifica um vetor declarado como 'int[] ondas = new int[5];'. Qual é o valor padrão dos elementos deste vetor?",
+                code: "int[] ondas = new int[5]; // Ondas neurais fragmentadas",
+                options: [
+                    "null",
+                    "0",
+                    "Valor aleatório",
+                    "5"
+                ],
+                answer: 1,
+                feedback: "Correto! Em Java, os elementos de um vetor de inteiros são inicializados com 0 por padrão. O cérebro reconheceu o padrão."
+            },
+            {
+                question: "Memória Fragmentada #2 - Durante a varredura, você encontra o código abaixo. O que será impresso?",
+                code: "double[] impulsos = {1.5, 2.0, 3.5, 4.0};\nSystem.out.println(impulsos.length);",
+                options: [
+                    "1.5",
+                    "4",
+                    "3",
+                    "Erro de compilação"
+                ],
+                answer: 1,
+                feedback: "Exato! O atributo 'length' retorna o número de elementos no vetor. Controle da memória restaurado em 25%."
+            },
+            {
+                question: "Memória Fragmentada #3 - Você detecta um acesso suspeito. Qual linha causa ArrayIndexOutOfBoundsException?",
+                code: "char[] sinais = {'A', 'B', 'C'};\nchar c1 = sinais[0]; // Linha 1\nchar c2 = sinais[3]; // Linha 2\nchar c3 = sinais[sinais.length]; // Linha 3",
+                options: [
+                    "Linha 1",
+                    "Linha 2",
+                    "Linha 3",
+                    "Todas as linhas"
+                ],
+                answer: 2,
+                feedback: "Preciso! A linha 3 tenta acessar o índice 3 (sinais.length), mas o último índice válido é 2. O vetooor está limitado."
+            },
+            {
+                question: "Memória Fragmentada #4 - Um laço for está causando instabilidade. Qual alternativa percorre corretamente todo o vetor 'dados'?",
+                code: "int[] dados = new int[10];",
+                options: [
+                    "for (int i = 0; i <= dados.length; i++)",
+                    "for (int i = 1; i < dados.length; i++)",
+                    "for (int i = 0; i < dados.length; i++)",
+                    "for (int i = 0; i > dados.length; i++)"
+                ],
+                answer: 2,
+                feedback: "Exato! O índice começa em 0 e vai até length-1. Este padrão estabilizou os processos de memória."
+            },
+            {
+                question: "Memória Fragmentada #5 - Você encontra um método problemático para preencher vetores. Qual alternativa corretamente preenche um vetor com valores sequenciais?",
+                code: "// Método deve preencher vetor com 1, 2, 3, ..., n",
+                options: [
+                    "for (int i = 0; i < vetor.length; i++) { vetor[i] = i; }",
+                    "for (int i = 0; i < vetor.length; i++) { vetor[i] = i+1; }",
+                    "for (int i = 1; i <= vetor.length; i++) { vetor[i] = i; }",
+                    "vetor = {1, 2, 3, ..., n};"
+                ],
+                answer: 1,
+                feedback: "Perfeito! Esta é a forma correta de preencher um vetor com valores sequenciais começando em 1. Memória estabilizada em 85%."
+            },
+            {
+                question: "Memória Fragmentada #6 - Um vetor multidimensional está causando conflitos. Quantos elementos tem a matriz 'memoria'?",
+                code: "int[][] memoria = new int[3][4];",
+                options: [
+                    "3",
+                    "4",
+                    "7",
+                    "12"
+                ],
+                answer: 3,
+                feedback: "Cérebro estabilizado! Uma matriz 3x4 tem 12 elementos totais. Todos os setores estão sincronizando."
+            },
+            {
+                question: "Memória Fragmentada #7 - Você precisa copiar os dados de um vetor para outro. Qual método NÃO faz isso corretamente?",
+                code: "int[] original = {1, 2, 3, 4, 5};\nint[] copia = new int[5];",
+                options: [
+                    "System.arraycopy(original, 0, copia, 0, original.length);",
+                    "for (int i = 0; i < original.length; i++) { copia[i] = original[i]; }",
+                    "copia = original;",
+                    "copia = Arrays.copyOf(original, original.length);"
+                ],
+                answer: 2,
+                feedback: "Exato! Esta instrução apenas faz 'copia' apontar para o mesmo vetor que 'original', não cria uma cópia real. Setor de memória secundário reiniciado."
+            },
+            {
+                question: "Memória Fragmentada #8 - A IA está tentando inverter um vetor. Qual código faz isso corretamente?",
+                code: "// Inverter os elementos do vetor 'dados'",
+                options: [
+                    "for (int i = 0; i < dados.length; i++) { dados[i] = dados[dados.length - i]; }",
+                    "for (int i = 0; i < dados.length / 2; i++) { int temp = dados[i]; dados[i] = dados[dados.length - 1 - i]; dados[dados.length - 1 - i] = temp; }",
+                    "Arrays.swap(dados, 0, dados.length);",
+                    "dados = dados.reverse();"
+                ],
+                answer: 1,
+                feedback: "Perfeito! Este algoritmo inverte corretamente um vetor trocando os elementos simétricos em relação ao centro. Processo de reinicialização completado com sucesso!"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let soundEnabled = true;
+
+        const questionContainer = document.getElementById('question-container');
+        const questionText = document.getElementById('question-text');
+        const codeBlock = document.getElementById('code-block');
+        const optionsList = document.getElementById('options');
+        const feedbackDiv = document.getElementById('feedback');
+        const nextButton = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress');
+        const scoreContainer = document.getElementById('score-container');
+        const scoreText = document.getElementById('score-text');
+        const diagnosisText = document.getElementById('diagnosis-text');
+        const startButton = document.querySelector('.start-btn');
+        const restartButton = document.getElementById('restart-btn');
+        const soundToggle = document.getElementById('sound-toggle');
+        const cyberTerminal = document.getElementById('cyber-terminal');
+        const cyberTerminalClose = document.getElementById('cyber-terminal-close');
+        const cyberTerminalText = document.getElementById('cyber-terminal-text');
+        const cyberInput = document.getElementById('cyber-input');
+        
+        const correctSound = document.getElementById('correct-sound');
+        const wrongSound = document.getElementById('wrong-sound');
+        const hoverSound = document.getElementById('hover-sound');
+        const clickSound = document.getElementById('click-sound');
+
+        function playSound(sound) {
+            if (soundEnabled) {
+                sound.currentTime = 0;
+                sound.play();
+            }
+        }
+
+        function toggleTerminal() {
+            cyberTerminal.style.display = cyberTerminal.style.display === 'flex' ? 'none' : 'flex';
+            if (cyberTerminal.style.display === 'flex') {
+                cyberInput.focus();
+            }
+        }
+
+        function handleTerminalCommand(command) {
+            const response = `> ${command}<br>> Comando não reconhecido. Digite 'help' para ajuda.`;
+            
+            switch(command.toLowerCase()) {
+                case 'help':
+                    cyberTerminalText.innerHTML += `<br>> Comandos disponíveis:<br>` +
+                        `> - status: Verifica o status do cérebro<br>` +
+                        `> - score: Mostra pontuação atual<br>` +
+                        `> - time: Mostra tempo restante<br>` +
+                        `> - clear: Limpa o terminal<br>`;
+                    break;
+                case 'status':
+                    const status = Math.min(100, Math.floor((currentQuestion / questions.length) * 100));
+                    cyberTerminalText.innerHTML += `<br>> Status do Cérebro: ${status}%<br>` +
+                        `> Estabilidade: ${status >= 50 ? 'Crítica' : 'Instável'}<br>`;
+                    break;
+                case 'score':
+                    cyberTerminalText.innerHTML += `<br>> Pontuação atual: ${score}/${currentQuestion}<br>`;
+                    break;
+                case 'time':
+                    const timeLeft = Math.max(0, 45 - Math.floor(Date.now() / 1000 / 60));
+                    cyberTerminalText.innerHTML += `<br>> Tempo restante estimado: ${timeLeft} minutos<br>`;
+                    break;
+                case 'clear':
+                    cyberTerminalText.innerHTML = '';
+                    break;
+                default:
+                    cyberTerminalText.innerHTML += `<br>${response}`;
+            }
+            
+            cyberTerminalText.scrollTop = cyberTerminalText.scrollHeight;
+        }
+
+        function showQuestion() {
+            if (currentQuestion < questions.length) {
+                const question = questions[currentQuestion];
+                questionText.textContent = question.question;
+                codeBlock.textContent = question.code;
+                
+                optionsList.innerHTML = '';
+                question.options.forEach((option, index) => {
+                    const li = document.createElement('li');
+                    li.textContent = option;
+                    li.classList.add('option');
+                    li.dataset.index = index;
+                    li.addEventListener('mouseenter', () => playSound(hoverSound));
+                    li.addEventListener('click', selectOption);
+                    optionsList.appendChild(li);
+                });
+                
+                feedbackDiv.textContent = '';
+                feedbackDiv.className = 'feedback';
+                nextButton.style.display = 'none';
+                
+                questionContainer.classList.add('active');
+                progressBar.style.width = `${(currentQuestion / questions.length) * 100}%`;
+            } else {
+                showResult();
+            }
+        }
+
+        function selectOption(e) {
+            playSound(clickSound);
+            const selectedOption = e.target;
+            const selectedIndex = parseInt(selectedOption.dataset.index);
+            const correctIndex = questions[currentQuestion].answer;
+            
+            // Remove previous selections
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected', 'correct', 'incorrect');
+            });
+            
+            selectedOption.classList.add('selected');
+            
+            // Disable all options after selection
+            document.querySelectorAll('.option').forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Check answer
+            if (selectedIndex === correctIndex) {
+                selectedOption.classList.add('correct');
+                feedbackDiv.textContent = questions[currentQuestion].feedback;
+                feedbackDiv.classList.add('correct');
+                playSound(correctSound);
+                score++;
+            } else {
+                selectedOption.classList.add('incorrect');
+                document.querySelector(`.option[data-index="${correctIndex}"]`).classList.add('correct');
+                feedbackDiv.textContent = `Erro de diagnóstico: A resposta correta é "${questions[currentQuestion].options[correctIndex]}".`;
+                feedbackDiv.classList.add('incorrect');
+                playSound(wrongSound);
+            }
+            
+            nextButton.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            showQuestion();
+        }
+
+        function showResult() {
+            questionContainer.style.display = 'none';
+            scoreContainer.style.display = 'block';
+            progressBar.style.width = '100%';
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            scoreText.textContent = `DIAGNÓSTICO COMPLETO: ${score}/${questions.length} (${percentage}%)`;
+            
+            if (percentage >= 80) {
+                diagnosisText.innerHTML = `<span style="color: var(--neon-blue);">> STATUS: ESTÁVEL</span><br>` +
+                    `> Todas as memórias fragmentadas foram reconstruídas.<br>` +
+                    `> O cérebro de silício está funcionando normalmente.<br>` +
+                    `> Excelente trabalho, Neva. Você salvou mais uma IA hoje.`;
+            } else if (percentage >= 50) {
+                diagnosisText.innerHTML = `<span style="color: #ffcc00;">> STATUS: INSTÁVEL</span><br>` +
+                    `> Algumas memórias continuam corrompidas.<br>` +
+                    `> O cérebro está funcionando, mas com limitações.<br>` +
+                    `> Sugerimos um novo diagnóstico em 24 horas.`;
+            } else {
+                diagnosisText.innerHTML = `<span style="color: var(--error);">> STATUS: CRÍTICO</span><br>` +
+                    `> O cérebro de silício está altamente instável.<br>` +
+                    `> Processos de autoconsciência já iniciaram.<br>` +
+                    `> Precisa de intervenção imediata do time de emergência.`;
+            }
+        }
+
+        function startQuiz() {
+            playSound(clickSound);
+            currentQuestion = 0;
+            score = 0;
+            document.querySelector('.intro').style.display = 'none';
+            questionContainer.style.display = 'block';
+            scoreContainer.style.display = 'none';
+            showQuestion();
+        }
+
+        // Event listeners
+        startButton.addEventListener('click', startQuiz);
+        restartButton.addEventListener('click', startQuiz);
+        nextButton.addEventListener('click', () => {
+            playSound(clickSound);
+            nextQuestion();
+        });
+        
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggle.innerHTML = soundEnabled ? 
+                '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-2z"></path><path d="M10 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2"></path></svg>' :
+                '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14M5.64 5.64a10 10 0 0 1 14.14 0"></path><path d="m1 1 22 22"></path></svg>';
+            soundToggle.title = soundEnabled ? 'Desativar som' : 'Ativar som';
+            playSound(clickSound);
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === '`') {
+                toggleTerminal();
+            }
+        });
+        
+        cyberTerminalClose.addEventListener('click', toggleTerminal);
+        cyberInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const command = cyberInput.value.trim();
+                if (command) {
+                    cyberTerminalText.innerHTML += `<br>> ${command}`;
+                    handleTerminalCommand(command);
+                    cyberInput.value = '';
+                }
+                cyberTerminalText.scrollTop = cyberTerminalText.scrollHeight;
+            }
+        });
+
+        // Easter egg
+        const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+        let konamiIndex = 0;
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === konamiCode[konamiIndex]) {
+                konamiIndex++;
+                if (konamiIndex === konamiCode.length) {
+                    playSound(correctSound);
+                    cyberTerminalText.innerHTML += '<br>> Código Konami detectado! Ativando modo secreto...<br>> Agora você pode controlar o cérebro diretamente!';
+                    toggleTerminal();
+                    konamiIndex = 0;
+                }
+            } else {
+                konamiIndex = 0;
+            }
+        });
+    </script>
+</body>
+</html>
+
+
